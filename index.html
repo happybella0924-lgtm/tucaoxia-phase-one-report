@@ -21,7 +21,11 @@
 .static-heading-line>.heading-line{display:block}
 @media(max-width:700px){.static-heading-line{font-size:13px}}
 
-</style></head><body><header><h1>吐槽虾项目阶段一报告</h1><div class="toolbar"><a class="source" href="https://mi.feishu.cn/wiki/DVgpwM8swiVOHpkkGEecBF6Vn4d">飞书原文</a><button data-fold="open">展开全部</button><button data-fold="close">收起全部</button></div></header><nav><a href="#chapter-1">目前进展：</a><a href="#chapter-2">下一阶段的规划：</a><a href="#chapter-3">问题呈现：</a></nav><main><details class="chapter" id="chapter-1" open><summary><h2>目前进展：</h2></summary><div class="chapter-body"><div class="top-facts"><div><b>750</b><span>试点店长</span></div><div><b>63</b><span>参与账号</span></div><div><b>93</b><span>有效反馈</span></div><div><b>8.4%</b><span>参与率</span></div></div><ol>
+
+.report-editor{position:sticky;top:0;z-index:1000;display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#fff;border-bottom:1px solid #DCE4EC;padding:10px max(18px,calc((100vw - 1064px)/2));box-shadow:0 2px 8px #1723330a;font:12px/1.5 system-ui,sans-serif}
+.report-editor button,.report-editor select{border:1px solid #D7DFE7;border-radius:5px;background:#F8FAFC;padding:5px 10px;color:#354657;cursor:pointer}.report-editor #edit-mode{background:#EF6B16;color:#fff;border-color:#EF6B16}.report-editor label{display:flex;gap:5px;align-items:center}.report-editor input[type=color]{width:28px;height:27px;padding:2px;border:1px solid #D7DFE7;border-radius:4px;background:#fff}.report-editor .editor-note{color:#71808D;font-size:11px}.report-editor button:disabled{opacity:.4;cursor:default}body.is-editing main{outline:2px dashed #E8B489;outline-offset:4px}body.is-editing main [contenteditable=true]:focus{outline:none}body.is-editing main summary{cursor:text}body.is-editing h1{outline:1px dashed #E8B489}#editor-status{color:#247A76;font-size:11px}@media print{.report-editor{display:none}} 
+
+</style></head><body><div class="report-editor" contenteditable="false"><button id="edit-mode" type="button">进入编辑</button><button id="edit-bold" type="button" disabled><b>加粗</b></button><label>文字颜色 <input id="edit-color" type="color" value="#EF6B16" disabled></label><button id="edit-save" type="button">下载编辑版</button><button id="edit-reset" type="button">恢复原版</button><span class="editor-note">进入编辑后，选中文字可加粗或换色；修改仅保存在当前浏览器。</span><span id="editor-status" aria-live="polite"></span></div><header><h1>吐槽虾项目阶段一报告</h1><div class="toolbar"><a class="source" href="https://mi.feishu.cn/wiki/DVgpwM8swiVOHpkkGEecBF6Vn4d">飞书原文</a><button data-fold="open">展开全部</button><button data-fold="close">收起全部</button></div></header><nav><a href="#chapter-1">目前进展：</a><a href="#chapter-2">下一阶段的规划：</a><a href="#chapter-3">问题呈现：</a></nav><main><details class="chapter" id="chapter-1" open><summary><h2>目前进展：</h2></summary><div class="chapter-body"><div class="top-facts"><div><b>750</b><span>试点店长</span></div><div><b>63</b><span>参与账号</span></div><div><b>93</b><span>有效反馈</span></div><div><b>8.4%</b><span>参与率</span></div></div><ol>
 <li>
 <p><strong>试点对象</strong>：京津、山西、深圳、重庆，店长合计750人</p>
 </li>
@@ -297,6 +301,44 @@ const input=document.querySelector('#voice-search');if(input) input.addEventList
   const row=document.createElement('div');row.className='static-heading-line';
   while(summary.firstChild)row.appendChild(summary.firstChild);
   detail.replaceWith(row);
+ });
+})();
+</script>
+
+
+<script id="report-editor-script">
+(function(){
+ const key='tucaoxia-phase-one-editor-v1';
+ const main=document.querySelector('main'),title=document.querySelector('h1');
+ const original={main:main.innerHTML,title:title.innerHTML};
+ let editing=false,savedRange=null;
+ const status=document.querySelector('#editor-status');
+ function persist(){try{localStorage.setItem(key,JSON.stringify({main:main.innerHTML,title:title.innerHTML}));status.textContent='已保存到当前浏览器';}catch(e){status.textContent='请下载保存修改';}}
+ try{const draft=JSON.parse(localStorage.getItem(key)||'null');if(draft){main.innerHTML=draft.main;title.innerHTML=draft.title;status.textContent='已载入本机修改';}}catch(e){}
+ document.addEventListener('selectionchange',function(){const sel=getSelection();if(sel.rangeCount&&editing){const r=sel.getRangeAt(0);if(main.contains(r.commonAncestorContainer)||title.contains(r.commonAncestorContainer))savedRange=r.cloneRange();}});
+ function restoreSelection(){if(savedRange){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedRange);}}
+ function apply(command,value){if(!editing)return;restoreSelection();document.execCommand(command,false,value);persist();}
+ document.querySelector('#edit-mode').addEventListener('click',function(){
+  editing=!editing;main.contentEditable=String(editing);title.contentEditable=String(editing);document.body.classList.toggle('is-editing',editing);
+  this.textContent=editing?'结束编辑':'进入编辑';document.querySelector('#edit-bold').disabled=!editing;document.querySelector('#edit-color').disabled=!editing;
+  if(!editing){persist();savedRange=null;}
+ });
+ document.querySelector('#edit-bold').addEventListener('mousedown',e=>e.preventDefault());
+ document.querySelector('#edit-bold').addEventListener('click',()=>apply('bold'));
+ document.querySelector('#edit-color').addEventListener('input',function(){apply('foreColor',this.value);});
+ main.addEventListener('input',persist);title.addEventListener('input',persist);
+ // Keep disclosure headings stationary during text editing.
+ document.addEventListener('click',function(e){if(editing&&e.target.closest('main summary'))e.preventDefault();},true);
+ document.addEventListener('click',function(e){const b=e.target.closest('[data-fold]');if(b){document.querySelectorAll('details').forEach(d=>d.open=b.dataset.fold==='open');}const a=e.target.closest('nav a');if(a){const target=document.querySelector(a.getAttribute('href'));if(target)target.open=true;}});
+ document.querySelector('#edit-reset').addEventListener('click',function(){if(!confirm('恢复原版将清除当前浏览器中保存的文字和格式修改，是否继续？'))return;localStorage.removeItem(key);main.innerHTML=original.main;title.innerHTML=original.title;main.contentEditable=String(editing);title.contentEditable=String(editing);status.textContent='已恢复原版';});
+ document.querySelector('#edit-save').addEventListener('click',function(){
+  const clone=document.documentElement.cloneNode(true);clone.querySelectorAll('script:not(#report-editor-script)').forEach(el=>el.remove());
+  clone.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
+  clone.querySelector('body').classList.remove('is-editing');clone.querySelector('#edit-mode').textContent='进入编辑';clone.querySelector('#edit-bold').disabled=true;clone.querySelector('#edit-color').disabled=true;clone.querySelector('#editor-status').textContent='';
+  clone.querySelector('title').textContent=title.textContent;
+  const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='吐槽虾项目阶段一报告_编辑版.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent='已下载编辑后的 HTML';
  });
 })();
 </script>
